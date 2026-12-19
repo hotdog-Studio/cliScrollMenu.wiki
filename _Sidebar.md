@@ -1,3 +1,5 @@
 - [Home](Home)
 - [User guide](User-Guide)
+- [Command reference](Command-Reference)
 - [How it works](How-It-Works)
+- [Building and publishing](Building-and-publishing)

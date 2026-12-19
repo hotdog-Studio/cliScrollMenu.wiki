@@ -67,7 +67,7 @@ The process gets no keyboard. A program that asks for input is told there is non
 
 ## Tests
 
-The tests are in [Tests](https://github.com/hotdog-Studio/cliScrollMenu/tree/main/Tests) and run with `Invoke-Pester -Path .\Tests`.
+The tests are in [Tests](https://github.com/hotdog-Studio/cliScrollMenu/tree/main/Tests). [Building and publishing](Building-and-publishing#tests) says how to run them.
 
 A few private functions are the only ones that touch the console, such as the ones that read a key, write a frame and ask for the window size. The tests replace those with fakes. Keys come from a list the test wrote, and every frame ends up in a variable where the test can read it as text. That way the tests run without a console, on a build server too.
 

@@ -7,9 +7,9 @@ It is a fork of [torgro/cliMenu](https://github.com/torgro/cliMenu) and is publi
 ## Pages
 
 - [User guide](User-Guide): how to build menus with it
+- [Command reference](Command-Reference): every command with its parameters
 - [How it works](How-It-Works): what the module does while a menu is on screen
-
-The [README](https://github.com/hotdog-Studio/cliScrollMenu#readme) lists every command with its parameters.
+- [Building and publishing](Building-and-publishing): running the tests and making a release
 
 ## A first menu
 

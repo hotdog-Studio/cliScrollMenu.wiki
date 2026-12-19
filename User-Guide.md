@@ -1,6 +1,6 @@
 # User guide
 
-The sections are in the order you will probably need them. The [README](https://github.com/hotdog-Studio/cliScrollMenu#cmdlet-reference) has the parameters of each command.
+The sections are in the order you will probably need them. The [command reference](Command-Reference) has the parameters of each command.
 
 ## Install
 
@@ -111,7 +111,19 @@ The command runs in a PowerShell process of its own. That has two consequences:
 
 ## Keys
 
-The arrow keys move the selection, Enter picks an item and Esc goes back. The [README](https://github.com/hotdog-Studio/cliScrollMenu#keyboard-controls) has the full list, including the keys for paging through a long menu.
+| Key | Action |
+|---|---|
+| Up arrow | Move selection up, from the first item it goes to the last |
+| Down arrow | Move selection down, from the last item it goes to the first |
+| Left arrow | Page up (half a screen) |
+| Right arrow | Page down (half a screen) |
+| Page Up / Page Down | Move a whole screen of items |
+| Home / End | Jump to the first / last item |
+| Enter | Confirm selection |
+| Space | Toggle item (multi-select mode only) |
+| Esc | Go back without selecting anything |
+
+While `Invoke-MenuCommand` shows the output of a command, the Up and Down arrows, Page Up / Page Down and Home / End scroll through it, Ctrl+C stops the command, and Enter goes back once it has ended.
 
 ## Look and size
 
@@ -139,6 +151,8 @@ $global:Display.File = $file.FullName
 ```
 
 An `[ordered]` hashtable keeps the order you wrote. A plain `@{}` is shown sorted by name. `Set-MenuOption -FooterText` puts a line of text above the values.
+
+Long values are wrapped. A footer that needs more than half of the available height is cut off, so it can not push the menu items off the screen.
 
 ## A complete example
 
