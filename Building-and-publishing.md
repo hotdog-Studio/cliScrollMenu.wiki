@@ -27,6 +27,8 @@ The version comes from the git tags and the commit messages, worked out by [Scri
 
 One release is one step, the biggest kind among its commits. Jenkins pushes the tag for it, so never tag by hand, and the `ModuleVersion` in `CliScrollMenu.psd1` stays `0.0.0`.
 
+After the Gallery, Jenkins makes a [GitHub release](https://github.com/hotdog-Studio/cliScrollMenu/releases) of the tag. It has a link to the version on the Gallery and the package as a download.
+
 ## By hand
 
 `build.ps1` runs the tests and copies the files that make up the module to `Release\CliScrollMenu`, and `publish.ps1` publishes that folder.
