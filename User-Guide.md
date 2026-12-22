@@ -94,7 +94,7 @@ Nothing is returned when the user presses Esc.
 
 ## Running a command
 
-`Invoke-MenuCommand` runs a command and shows what it prints inside the frame, where the items normally are.
+`Invoke-MenuCommand` runs a command in a terminal that is drawn inside the frame, where the items normally are. The command has a screen and a keyboard in there, so it can ask a question, wait for a key or show a menu of its own.
 
 ```powershell
 New-MenuItem -Name Ping -DisplayName "Ping the server" -MenuName Main -DisableConfirm -Action {
@@ -102,12 +102,16 @@ New-MenuItem -Name Ping -DisplayName "Ping the server" -MenuName Main -DisableCo
 } | Out-Null
 ```
 
-The output can be scrolled while the command runs. Ctrl+C stops the command and leaves your script and the menu alone. When the command has ended, its output stays on screen until Enter is pressed.
+While the command runs every key goes to the command, also Enter, Esc and the arrows. Two things stay with the menu:
 
-The command runs in a PowerShell process of its own. That has two consequences:
+- Shift+Page Up and Shift+Page Down scroll back through what the command printed. Typing anything goes back to where the command is.
+- The first Ctrl+C goes to the command. A second one within 2 seconds ends the command and the programs it started. Your script and the menu are left alone.
 
-- It does not see the variables and functions of your script. Put what it needs in the command text.
-- It has no keyboard. A program that asks a question or draws its own screen does not work in here.
+When the command has ended, what it printed stays on screen until Enter is pressed.
+
+The command runs in a PowerShell process of its own. It does not see the variables and functions of your script, so put what it needs in the command text.
+
+The terminal needs Windows 10 version 1809 or later and a console that understands escape codes. Anywhere else, and with `-NoInput`, the command runs without a keyboard: its output is shown and can be scrolled, one Ctrl+C stops it, and a program that asks for input is told there is none. `-NoInput` is also the quicker way for a command that prints megabytes.
 
 ## Keys
 
@@ -123,7 +127,7 @@ The command runs in a PowerShell process of its own. That has two consequences:
 | Space | Toggle item (multi-select mode only) |
 | Esc | Go back without selecting anything |
 
-While `Invoke-MenuCommand` shows the output of a command, the Up and Down arrows, Page Up / Page Down and Home / End scroll through it, Ctrl+C stops the command, and Enter goes back once it has ended.
+While `Invoke-MenuCommand` runs a command the keys go to the command. Shift+Page Up and Shift+Page Down scroll, and Ctrl+C twice stops it. Once the command has ended the Up and Down arrows, Page Up / Page Down and Home / End scroll through what it printed, and Enter goes back.
 
 ## Look and size
 

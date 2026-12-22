@@ -57,13 +57,20 @@ The built-in items do not move anywhere themselves. Their action returns a small
 
 ## Running a command
 
-`Invoke-MenuCommand` starts the command in a new PowerShell process that has no window. What the process prints is collected and shown in the frame where the items would be.
+`Invoke-MenuCommand` starts the command in a new PowerShell process on a pseudo console. That is a console without a window, which Windows has since Windows 10 version 1809. The process can not tell it from a real one, so it can ask for a key or move the cursor. What it draws comes out as text with escape codes in it.
 
-The screen has to keep reacting to keys while the command is busy. It runs a loop about twenty times a second that takes the lines that have arrived, without waiting for more, and then looks whether a key was pressed. It only draws when something changed.
+Two pieces of C# do the work. They are source files in the [Private](https://github.com/hotdog-Studio/cliScrollMenu/tree/main/Private) folder and get compiled with `Add-Type` the first time a command is run. Importing the module compiles nothing.
 
-Ctrl+C normally stops the whole script. While the command is on screen the module asks the console to hand Ctrl+C over as an ordinary key. When that key arrives it ends the process and everything the process started. The console is put back the way it was afterwards.
+- `PseudoConsole.cs` starts the process. One thread collects what it sends and another hands over what is typed.
+- `TerminalScreen.cs` reads that text the way a terminal does and keeps the screen: the characters, their colours, where the cursor is, and the last 5000 rows that scrolled off the top.
 
-The process gets no keyboard. A program that asks for input is told there is none and carries on or gives up.
+`Show-MenuTerminal` is the loop. About twenty times a second it takes what has arrived and feeds it to the screen, then looks whether a key was pressed and sends that to the process. It only draws when something changed. A frame is a normal menu frame with the rows of the screen where the items would be. When the window or the footer changes size, the screen and the pseudo console are resized to fit.
+
+Ctrl+C normally stops the whole script. While the command is on screen the module asks the console to hand Ctrl+C over as an ordinary key. The first one is sent to the process as the character a terminal sends for it. A second one within 2 seconds ends the process. The process is in a Windows job, which is how everything it started ends with it, also when PowerShell itself gets closed. A program the command left running on purpose, an editor for example, is not touched when the command ends by itself. The console is put back the way it was afterwards.
+
+A command that prints faster than the screen can show is made to wait once a million characters are unread, so it can not fill the memory.
+
+With `-NoInput`, and where there is no pseudo console, the command runs in a process without a window whose lines are collected and shown. It gets no keyboard there. A program that asks for input is told there is none and carries on or gives up.
 
 ## Tests
 
@@ -72,3 +79,5 @@ The tests are in [Tests](https://github.com/hotdog-Studio/cliScrollMenu/tree/mai
 A few private functions are the only ones that touch the console, such as the ones that read a key, write a frame and ask for the window size. The tests replace those with fakes. Keys come from a list the test wrote, and every frame ends up in a variable where the test can read it as text. That way the tests run without a console, on a build server too.
 
 Because a frame is built as text before anything is written, most of the drawing can be tested by calling `Get-MenuFrame` and looking at the rows.
+
+The tests of the pseudo console are the exception. They start real commands and type to them, which works on a build server too because a pseudo console needs no window.

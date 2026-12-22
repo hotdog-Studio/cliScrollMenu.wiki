@@ -167,13 +167,14 @@ $colour = Show-ListMenu -MenuItems "Red", "Green", "Blue" -MenuName "Pick a colo
 
 ## `Invoke-MenuCommand`
 
-Runs a command and shows what it prints where the menu items normally are. The output can be scrolled, also while the command is still running. Ctrl+C stops the command and not your script. When the command has finished or was stopped, the output stays on screen until Enter is pressed.
+Runs a command in a terminal that is drawn where the menu items normally are. The command can be typed to, so a question, a "press any key" or a menu of its own works in there. When the command has finished or was stopped, what it printed stays on screen until Enter is pressed.
 
 | Parameter | Description |
 |---|---|
 | `-Command` | What to run, as text or as a script block. Anything that can be typed at the prompt: a program, a cmdlet, a script |
 | `-Title` | Shown at the top of the frame, the command itself when left out |
 | `-PassThru` | Return an object with the `Output`, the `ExitCode` and whether it was `Stopped` |
+| `-NoInput` | Run the command without a keyboard and only show what it prints, the way versions before 2.1 did |
 
 ```powershell
 Invoke-MenuCommand -Command "ping -n 10 localhost"
@@ -184,4 +185,14 @@ New-MenuItem -Name Pull -DisplayName "Update the repo" -DisableConfirm -MenuName
 }
 ```
 
-The command runs in a PowerShell process of its own. It does not see the variables and functions of your script, and it can not ask for input: a program that needs the keyboard or draws its own screen does not work in here. The last 5000 lines of output are kept.
+While the command runs every key goes to it. Shift+Page Up and Shift+Page Down scroll back. The first Ctrl+C goes to the command, a second one within 2 seconds ends it and the programs it started. Once it has ended the arrows, Page Up / Page Down and Home / End scroll, and Enter goes back.
+
+The command runs in a PowerShell process of its own and does not see the variables and functions of your script. The last 5000 rows are kept for scrolling back.
+
+With `-PassThru` the `Output` is the text that was on the terminal, so a long line comes back as the rows it took in the frame. With `-NoInput` it is the lines the command printed, which is what a script that reads it wants:
+
+```powershell
+$result = Invoke-MenuCommand -Command "git status --porcelain" -NoInput -PassThru
+```
+
+The terminal needs Windows 10 version 1809 or later and a console that understands escape codes. Where it can not be used the command runs as with `-NoInput`.
